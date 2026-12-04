@@ -1,0 +1,464 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Skill Connect - Rutronix SkillUp Ranni</title>
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;600;700;800&display=swap" rel="stylesheet">
+<style>
+*{margin:0;padding:0;box-sizing:border-box;font-family:'Plus Jakarta Sans',sans-serif}
+body{background:linear-gradient(135deg,#00E5FF 0%,#00BCD4 15%,#00ACC1 30%,#00C853 55%,#00E676 75%,#A7FFEB 100%);background-size:300% 300%;animation:bgMove 12s ease infinite;min-height:100vh;color:#004D40;overflow-x:hidden}
+@keyframes bgMove{0%{background-position:0% 50%}50%{background-position:100% 50%}100%{background-position:0% 50%}}
+body::before{content:"";position:fixed;inset:0;background:radial-gradient(circle at 15% 20%,rgba(255,255,255,.55) 0%,transparent 35%),radial-gradient(circle at 85% 80%,rgba(0,255,171,.45) 0%,transparent 40%);pointer-events:none;z-index:0}
+/* PASSWORD LOCK SCREEN */
+#lockScreen{position:fixed;inset:0;z-index:999;background:linear-gradient(135deg,#00838F,#00C853);display:none;align-items:center;justify-content:center;padding:16px}
+#lockScreen.show{display:flex}
+.lockCard{background:#fff;width:100%;max-width:380px;border-radius:24px;padding:26px;text-align:center;box-shadow:0 20px 50px rgba(0,0,0,.3)}
+.lockCard h2{color:#00838F;font-size:22px;margin:10px 0 4px}
+.lockCard p{color:#666;font-size:13px;margin-bottom:14px}
+.lockCard input{text-align:center;font-size:18px;font-weight:700;letter-spacing:1px}
+.lockError{color:#E53935;font-size:13px;font-weight:800;margin-top:10px;min-height:18px}
+.topbar{background:rgba(255,255,255,.95);backdrop-filter:blur(12px);padding:8px 14px;display:flex;align-items:center;gap:8px;position:sticky;top:0;z-index:100;box-shadow:0 6px 24px rgba(0,131,143,.25);flex-wrap:wrap;border-bottom:3px solid #00E676}
+.logoBox{height:56px;min-width:110px;display:flex;align-items:center;justify-content:center;background:#fff;border-radius:10px;padding:4px 8px;border:2px solid #B2DFDB;box-shadow:0 4px 12px rgba(0,188,212,.2);font-weight:800;font-size:13px;color:#00838F;text-align:center;line-height:1.1}
+.logoBox small{display:block;font-size:9px;color:#00C853}
+.topbar .title{flex:1;min-width:140px}
+.topbar .title h1{font-size:18px;font-weight:800;color:#00838F;line-height:1}
+.topbar .title p{font-size:11px;color:#666;font-weight:600}
+.menuBtn{display:none;background:linear-gradient(90deg,#00ACC1,#00C853);color:#fff;border:none;width:44px;height:44px;border-radius:12px;font-size:22px;cursor:pointer}
+.layout{display:flex;gap:18px;padding:18px;max-width:1450px;margin:0 auto;position:relative;z-index:1}
+.sidebar{width:270px;flex-shrink:0;background:rgba(255,255,255,.92);backdrop-filter:blur(12px);border-radius:24px;padding:16px;height:fit-content;position:sticky;top:88px;box-shadow:0 12px 32px rgba(0,131,143,.2);border:1px solid rgba(255,255,255,.8)}
+.sidebar .sideLogoWrap{display:flex;flex-direction:column;gap:8px;margin-bottom:12px}
+.sideLogoBox{width:100%;border-radius:14px;background:#fff;padding:10px;border:2px solid #B2DFDB;text-align:center;font-weight:800;color:#00838F;font-size:15px}
+.sideLogoBox small{display:block;font-size:11px;color:#00C853}
+.sidebar h3{font-size:11px;letter-spacing:1.5px;color:#999;margin:6px 8px 10px}
+.navBtn{width:100%;display:flex;align-items:center;gap:12px;padding:13px 14px;border:none;background:transparent;border-radius:14px;font-size:15px;font-weight:700;color:#00695C;cursor:pointer;text-align:left;transition:.25s;margin-bottom:6px}
+.navBtn span{font-size:20px}
+.navBtn:hover{background:#E0F7FA;transform:translateX(6px)}
+.navBtn.active{background:linear-gradient(90deg,#00ACC1,#00C853);color:#fff;box-shadow:0 8px 18px rgba(0,200,83,.4)}
+.sideCard{margin-top:16px;background:linear-gradient(135deg,#00ACC1,#00C853,#00E676);color:#fff;padding:16px;border-radius:18px;text-align:center;box-shadow:0 10px 24px rgba(0,200,83,.35)}
+.sideCard b{font-size:28px}
+.copyrightBox{margin-top:14px;background:#E0F7FA;border:2px solid #B2EBF2;border-radius:14px;padding:12px;text-align:center}
+.copyrightBox b{font-size:12px;color:#00838F;display:block}
+.copyrightBox small{font-size:11px;color:#00695C;font-weight:700}
+.main{flex:1;min-width:0}
+.page{display:none;animation:pageIn .45s ease both}
+.page.active{display:block}
+@keyframes pageIn{from{opacity:0;transform:translateY(18px)}to{opacity:1;transform:translateY(0)}}
+.card{background:rgba(255,255,255,.94);backdrop-filter:blur(10px);border-radius:24px;padding:20px;box-shadow:0 12px 32px rgba(0,131,143,.16);margin-bottom:18px;border:1px solid rgba(255,255,255,.9)}
+.card h2{font-size:20px;color:#00838F;margin-bottom:6px}
+.card p.sub{color:#666;font-size:13px;margin-bottom:14px}
+.stats{display:grid;grid-template-columns:repeat(4,1fr);gap:14px;margin-bottom:18px}
+.stat{background:rgba(255,255,255,.94);border-radius:20px;padding:16px;display:flex;gap:12px;align-items:center;box-shadow:0 8px 22px rgba(0,131,143,.14)}
+.stat .ic{width:48px;height:48px;border-radius:14px;display:grid;place-items:center;font-size:24px;color:#fff;flex-shrink:0}
+.stat b{font-size:22px;display:block;line-height:1}
+.stat small{color:#666;font-weight:600}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+.grid3{display:grid;grid-template-columns:1fr 1fr 1fr;gap:14px}
+label{font-size:12px;font-weight:700;color:#00838F;display:block;margin-bottom:6px}
+input,select,textarea{width:100%;padding:12px 13px;border:2px solid #B2DFDB;border-radius:12px;font-size:14px;outline:none;background:#F1F8E9}
+input:focus,select:focus,textarea:focus{border-color:#00ACC1;background:#fff;box-shadow:0 0 0 4px #E0F7FA}
+.uploadBox{border:2px dashed #00ACC1;border-radius:16px;padding:22px;text-align:center;background:linear-gradient(180deg,#E0F7FA,#F1F8E9);cursor:pointer}
+.uploadBox img{width:120px;height:140px;object-fit:cover;border-radius:12px;display:none;margin:0 auto 10px;border:3px solid #00ACC1}
+.uploadBox .big{font-size:42px}
+.btn{border:none;padding:12px 18px;border-radius:12px;font-weight:800;cursor:pointer;font-size:14px;transition:.2s}
+.btn:hover{transform:translateY(-2px)}
+.btn-p{background:linear-gradient(90deg,#00ACC1,#00C853);color:#fff}
+.btn-g{background:#00C853;color:#fff}
+.btn-o{background:#FFB300;color:#fff}
+.btn-grey{background:#ECEFF1;color:#111}
+.btn-red{background:#E53935;color:#fff}
+.btn:disabled{opacity:.45;cursor:not-allowed}
+.badge{padding:5px 10px;border-radius:20px;font-size:11px;font-weight:800;display:inline-block}
+.badge-pending{background:#FFF8E1;color:#F57F17}
+.badge-ok{background:#E8F5E9;color:#2E7D32}
+table{width:100%;border-collapse:collapse;font-size:13px}
+th{background:linear-gradient(90deg,#00838F,#00ACC1);color:#fff;padding:11px 8px;text-align:left;white-space:nowrap}
+td{padding:10px 8px;border-bottom:1px solid #E0F2F1;vertical-align:middle}
+tr:hover td{background:#E0F7FA}
+.tableWrap{overflow:auto;border-radius:14px;border:1px solid #E0F2F1}
+.searchBox{display:flex;gap:10px;margin-bottom:14px;flex-wrap:wrap}
+.feeCard{border:2px solid #B2DFDB;border-radius:18px;padding:16px;text-align:center;background:linear-gradient(180deg,#FFFFFF,#E0F7FA)}
+.feeCard h3{color:#00838F}
+.feeCard .price{font-size:28px;font-weight:800;color:#00ACC1;margin:8px 0}
+.stepNav{display:flex;gap:10px;margin-bottom:16px}
+.stepBtn{flex:1;display:flex;align-items:center;gap:10px;padding:14px;border:2px solid #B2DFDB;border-radius:16px;background:#F9FAFB;cursor:pointer;text-align:left;transition:.3s}
+.stepBtn .num{width:38px;height:38px;border-radius:50%;background:#ECEFF1;display:grid;place-items:center;font-weight:800;color:#666;flex-shrink:0}
+.stepBtn.active{background:linear-gradient(90deg,#00ACC1,#00C853);border-color:#00ACC1;color:#fff;box-shadow:0 8px 20px rgba(0,200,83,.35)}
+.stepBtn.active .num{background:#fff;color:#00838F}
+.stepBtn.done{border-color:#00C853;background:#E8F5E9}
+.stepBtn.done .num{background:#00C853;color:#fff}
+.stepBtn b{font-size:14px;display:block;line-height:1.2}
+.stepBtn small{font-size:11px;opacity:.8}
+.progressBar{height:8px;background:#E0F2F1;border-radius:20px;overflow:hidden;margin-bottom:18px}
+.progressBar div{height:100%;background:linear-gradient(90deg,#00E5FF,#00E676);border-radius:20px;transition:.5s;width:50%}
+.stepPage{display:none;animation:pageIn .4s ease both}
+.stepPage.active{display:block}
+.verifyBox{background:linear-gradient(180deg,#E0F7FA,#F1F8E9);border:2px solid #B2EBF2;padding:16px;border-radius:16px;margin:14px 0}
+.tickLabel{display:flex;gap:8px;align-items:center;background:#fff;border:2px solid #B2DFDB;padding:10px 14px;border-radius:12px;cursor:pointer;font-weight:800;font-size:14px;color:#00838F}
+.tickLabel input{width:22px;height:22px;accent-color:#00ACC1;cursor:pointer}
+.tickLabel.checked{background:#E8F5E9;border-color:#00C853;color:#2E7D32}
+.tickLabel.locked{opacity:.55;cursor:not-allowed;background:#ECEFF1;border-color:#CFD8DC;color:#78909C}
+.tickSmall{width:20px;height:20px;accent-color:#00ACC1;cursor:pointer}
+.tickSmall:disabled{cursor:not-allowed;opacity:.4}
+.roleBox{background:linear-gradient(135deg,#E0F7FA,#E8F5E9);border:2px solid #B2EBF2;border-radius:16px;padding:12px;margin-bottom:14px}
+.roleBox select{margin-top:6px;border-color:#00BCD4;background:#fff}
+.lockNote{font-size:12px;color:#E53935;font-weight:700;margin-top:6px}
+.logoRow{display:flex;gap:10px;flex-wrap:wrap;align-items:center;justify-content:center;margin:10px 0}
+.logoRow .logoBox{height:52px}
+.footer{max-width:1450px;margin:0 auto 18px;padding:0 18px;position:relative;z-index:1}
+.footerBar{background:rgba(255,255,255,.94);border-radius:16px;padding:14px 18px;text-align:center;box-shadow:0 8px 22px rgba(0,131,143,.14);border:1px solid rgba(255,255,255,.9)}
+.footerBar b{color:#00838F;font-size:13px}
+.footerBar small{color:#666;font-size:12px}
+@media(max-width:900px){.menuBtn{display:block}.layout{flex-direction:column;padding:10px}.sidebar{position:fixed;left:-300px;top:0;bottom:0;z-index:200;border-radius:0;transition:.3s;overflow:auto;padding-top:20px}.sidebar.open{left:0;box-shadow:0 0 0 999px rgba(0,0,0,.5)}.stats{grid-template-columns:1fr 1fr}.grid2,.grid3{grid-template-columns:1fr}.logoBox{height:38px;min-width:90px;font-size:11px}.topbar .title h1{font-size:14px}.stepNav{flex-direction:column}}
+</style>
+</head>
+<body>
+
+<!-- OFFICE PASSWORD LOCK SCREEN -->
+<div id="lockScreen">
+<div class="lockCard">
+<div style="font-size:48px">🔒</div>
+<h2>OFFICE SYSTEM LOCKED</h2>
+<p>Office Dashboard തുറക്കാൻ Password വേണം<br>Main System-ൽ Password വേണ്ട</p>
+<label style="text-align:left">Enter Office Password</label>
+<input type="password" id="officePassInput" placeholder="Enter Password" onkeydown="if(event.key==='Enter')checkOfficePassword()">
+<div class="lockError" id="lockError"></div>
+<button class="btn btn-p" style="width:100%;margin-top:8px" onclick="checkOfficePassword()">🔓 Unlock Dashboard</button>
+<button class="btn btn-g" style="width:100%;margin-top:8px" onclick="goToMainFromLock()">🖥️ Go to Main System (No Password)</button>
+<p style="margin-top:12px;font-size:11px;color:#999">© Copyright - Administration Department | Nikhil MK</p>
+</div>
+</div>
+
+<div class="topbar">
+<button class="menuBtn" onclick="toggleMenu()">☰</button>
+<div class="logoBox"><span>RUTRONIX<small>KERALA STATE</small></span></div>
+<div class="logoBox" style="border-color:#A7FFEB"><span>SKILLUP<small>KERALAM</small></span></div>
+<div class="logoBox" style="border-color:#D1C4E9"><span>SKILL CONNECT<small>RANNI</small></span></div>
+<div class="title"><h1>SKILL CONNECT DASHBOARD</h1><p>Kerala State Rutronix • SkillUp Ranni • Ranni, Pathanamthitta</p></div>
+<span class="badge badge-ok">● LIVE</span>
+</div>
+<div class="layout">
+<aside class="sidebar" id="sidebar">
+<div class="sideLogoWrap">
+<div class="sideLogoBox">RUTRONIX<small>Kerala State Rutronix</small></div>
+<div class="sideLogoBox" style="border-color:#A7FFEB">SKILLUP KERALAM<small>Skill Training</small></div>
+<div class="sideLogoBox" style="border-color:#D1C4E9">SKILL CONNECT<small>Ranni • Skill | Intern | Credit</small></div>
+</div>
+<h3>MAIN MENU</h3>
+<button class="navBtn active" onclick="showPage('home',this)"><span>🏠</span> Home</button>
+<button class="navBtn" onclick="showPage('reg',this)"><span>📝</span> Student Registration</button>
+<button class="navBtn" onclick="showPage('list',this)"><span>👥</span> Student Data List</button>
+<button class="navBtn" onclick="showPage('fees',this)"><span>💰</span> Fees Category</button>
+<button class="navBtn" onclick="showPage('course',this)"><span>📚</span> Course</button>
+<button class="navBtn" onclick="showPage('curri',this)"><span>📖</span> Curriculum</button>
+<button class="navBtn" onclick="showPage('about',this)"><span>ℹ️</span> About</button>
+<div class="roleBox">
+<label>🖥️ SYSTEM MODE</label>
+<select id="systemMode" onchange="changeSystemMode()">
+<option value="main">🖥️ MAIN SYSTEM - Admin + Office</option>
+<option value="office">🏢 OFFICE SYSTEM - Office Only</option>
+</select>
+<p id="roleNote" class="lockNote" style="color:#00838F">Main System: Admin + Office can do both</p>
+</div>
+<div class="sideCard"><small>TOTAL STUDENTS</small><br><b id="sideTotal">0</b><br><small>Verified Students</small><br><b id="sideVerified">0</b><p style="margin-top:10px;font-size:12px;opacity:.9">Rutronix SkillUp Ranni<br>Skill | Intern | Credit</p></div>
+<div style="display:flex;gap:8px;margin-top:10px"><button class="btn btn-red" style="flex:1" onclick="lockOffice()">🔒 Lock Office</button></div>
+<div class="copyrightBox"><b>© Copyright - Administration Department</b><small>Nikhil MK • Skill Connect • Ranni</small></div>
+</aside>
+<main class="main">
+<div id="home" class="page active">
+<div class="card" style="background:linear-gradient(135deg,#E0F7FA,#E8F5E9);border:2px solid #B2EBF2">
+<h2>🖥️ System Mode: <span id="homeMode">MAIN SYSTEM</span></h2>
+<p class="sub" id="homeModeDesc">In Main System, both Admin + Office Verification can be done. In Office System, only Office Verification.</p>
+<div style="display:flex;gap:10px;flex-wrap:wrap">
+<button class="btn btn-p" onclick="setMode('main')">🖥️ Make Main System</button>
+<button class="btn btn-g" onclick="setMode('office')">🏢 Make Office System</button>
+</div>
+<p style="font-size:12px;color:#666;margin-top:10px">🔒 Office System-ൽ കയറാൻ Password: <b>office123</b> • Main System-ൽ Password വേണ്ട</p>
+</div>
+<div class="stats">
+<div class="stat"><div class="ic" style="background:#00ACC1">👥</div><div><b id="stTotal">0</b><small>Total Students</small></div></div>
+<div class="stat"><div class="ic" style="background:#00C853">✅</div><div><b id="stVerified">0</b><small>Fully Verified</small></div></div>
+<div class="stat"><div class="ic" style="background:#FFB300">⏳</div><div><b id="stPending">0</b><small>Pending Verify</small></div></div>
+<div class="stat"><div class="ic" style="background:#00BCD4">📚</div><div><b id="stCourseCount">16</b><small>Active Courses</small></div></div>
+</div>
+<div class="card"><h2>Welcome to Skill Connect 👋</h2><p class="sub">Kerala State Rutronix - SkillUp Ranni - Cyan Green Theme</p>
+<div class="logoRow"><div class="logoBox">RUTRONIX</div><div class="logoBox">SKILLUP KERALAM</div><div class="logoBox">SKILL CONNECT</div></div>
+<div class="grid3">
+<div class="feeCard"><h3>📝 Step 1 - Data Entry</h3><p style="font-size:13px;color:#666;margin:8px 0">Enter Student Details</p><button class="btn btn-p" onclick="goReg()">Start Entry →</button></div>
+<div class="feeCard"><h3>📁 Step 2 - Documents</h3><p style="font-size:13px;color:#666;margin:8px 0">Upload Photo + Certificate</p><button class="btn btn-g" onclick="goReg();showStep(2)">Upload Docs →</button></div>
+<div class="feeCard"><h3>✅ Verification Rule</h3><p style="font-size:13px;color:#666;margin:8px 0">Admin = Main System Only<br>Office = From Anywhere</p><button class="btn btn-o" onclick="showPage('list',document.querySelectorAll('.navBtn')[2])">Verify Now →</button></div>
+</div></div>
+<div class="card"><h2>Course Type Filter</h2><p class="sub">Select Course Type to view only courses of that type</p>
+<div style="display:flex;gap:10px;flex-wrap:wrap">
+<select id="homeCourseType" onchange="filterCourseType(this.value)" style="max-width:320px">
+<option value="All">All Course Types</option>
+<option value="IT Kerala">IT Kerala</option>
+<option value="Multimedia">Multimedia</option>
+</select>
+</div><div id="courseTypeList" style="margin-top:14px"></div></div>
+<div class="card"><h2>Today's Quick Info</h2><p class="sub">Step 1 - Data Save, Step 2 - Document Save. Full Save only after both steps.</p><div id="homeList"></div></div>
+</div>
+
+<div id="reg" class="page">
+<div class="card">
+<h2 id="formTitle">📝 Student Registration - 2 Step Form</h2><p class="sub">Step 1 - Data Entry, Step 2 - Document Upload | <span id="regModeText" style="font-weight:800;color:#00838F">MAIN SYSTEM</span></p>
+<div class="stepNav">
+<button type="button" class="stepBtn active" id="stepBtn1" onclick="showStep(1)"><span class="num">1</span><span><b>Data Entry Form</b><br><small>Student Details</small></span></button>
+<button type="button" class="stepBtn" id="stepBtn2" onclick="showStep(2)"><span class="num">2</span><span><b>Document Upload</b><br><small>Photo + Certificate</small></span></button>
+</div>
+<div class="progressBar"><div id="progressFill"></div></div>
+<form id="stuForm" onsubmit="return false;">
+<div id="step1" class="stepPage active">
+<div class="grid3">
+<div><label>Admission No *</label><input id="admNo" readonly placeholder="Auto"></div>
+<div><label>Registration Date *</label><input id="regDate" type="date" required></div>
+<div><label>Student Name *</label><input id="stuName" placeholder="Full Name as in Certificate" required></div>
+</div>
+<div class="grid3" style="margin-top:14px">
+<div><label>Date of Birth *</label><input id="dob" type="date" required></div>
+<div><label>Gender</label><select id="gender"><option>Male</option><option>Female</option><option>Other</option></select></div>
+<div><label>Phone Number *</label><input id="phone" maxlength="10" placeholder="10 Digit Mobile" required></div>
+</div>
+<h3 style="margin:16px 0 10px;color:#00838F;font-size:15px">🎓 Qualification Details</h3>
+<div class="grid3">
+<div><label>SSLC / Plus Two / Degree Reg No *</label><input id="qualRegNo" placeholder="Ex: 123456" required></div>
+<div><label>Certificate Category (Board / University) *</label><select id="board" required><option value="">Select</option><option>Kerala Board - SSLC</option><option>Kerala Board - Plus Two</option><option>CBSE</option><option>ICSE</option><option>Kerala University</option><option>MG University</option><option>Calicut University</option><option>Other University</option></select></div>
+<div><label>Pass Year * - Type Manually</label><input id="passYear" type="number" min="1990" max="2030" placeholder="Ex: 2023" required></div>
+<div><label>Mark Percentage % *</label><input id="percent" type="number" min="0" max="100" step="0.01" placeholder="Ex: 82.5" required></div>
+<div><label>Course Type *</label><select id="courseType" onchange="updateCourseList()" required>
+<option value="">Select Course Type</option>
+<option value="IT Kerala">IT Kerala</option>
+<option value="Multimedia">Multimedia</option>
+</select></div>
+<div><label>Course Interested *</label><select id="courseSel" required><option value="">First Select Course Type</option></select></div>
+<div><label>Fees Category</label><select id="feeCat"><option>General - Full Fees</option><option>SC - Concession</option><option>ST - Concession</option><option>OBC - Concession</option><option>OEC - Concession</option><option>Merit Scholarship</option></select></div>
+</div>
+<h3 style="margin:16px 0 10px;color:#00838F;font-size:15px">📍 Personal Details</h3>
+<div class="grid2">
+<div><label>Address *</label><textarea id="address" rows="2" required placeholder="House Name, Place"></textarea></div>
+<div><label>City / Village *</label><input id="city" placeholder="Ex: Ranni" required></div>
+<div><label>Pincode *</label><input id="pincode" maxlength="6" placeholder="689XXX" required></div>
+<div><label>Aadhar Number *</label><input id="aadhar" maxlength="12" placeholder="12 Digit Aadhar" required></div>
+<div><label>Religion</label><select id="religion"><option>Hindu</option><option>Christian</option><option>Muslim</option><option>Other</option></select></div>
+<div><label>Caste Category *</label><select id="caste" required><option value="">Select</option><option>General</option><option>OBC</option><option>OEC</option><option>SC</option><option>ST</option></select></div>
+</div>
+<div style="display:flex;gap:10px;flex-wrap:wrap;margin-top:18px">
+<button type="button" class="btn btn-p" onclick="saveStep1()">💾 Save Data & Next →</button>
+<button type="button" class="btn btn-grey" onclick="resetForm()">Reset</button>
+</div>
+</div>
+<div id="step2" class="stepPage">
+<h3 style="color:#00838F;margin-bottom:12px">📁 Document Upload - Photo & Certificate</h3>
+<div class="grid2">
+<div><label>Passport Size Photo - Max 50KB *</label><div class="uploadBox" onclick="document.getElementById('photoInput').click()"><div class="big">📷</div><img id="photoPreview"><p><b>Click to Upload Photo</b><br><small>JPG / PNG - Must be below 50KB</small></p><p id="photoInfo" style="font-weight:700;color:#00C853"></p></div><input type="file" id="photoInput" accept="image/*" hidden onchange="handlePhoto(this)"></div>
+<div><label>SSLC / Plus Two / Degree Certificate - Max 250KB *</label><div class="uploadBox" onclick="document.getElementById('docInput').click()"><div class="big">📄</div><p><b>Click to Upload Certificate</b><br><small>PDF / JPG - Must be below 250KB</small></p><p id="docInfo" style="font-weight:700;color:#00C853"></p><p id="docPreview" style="font-size:12px;color:#00838F;font-weight:700"></p></div><input type="file" id="docInput" accept=".pdf,image/*" hidden onchange="handleDoc(this)"></div>
+</div>
+<div class="verifyBox">
+<h3 style="color:#00838F;font-size:15px">✅ Verification - Role Wise Only</h3>
+<p style="font-size:13px;color:#666;margin:6px 0" id="verifyRuleText">Main System: Both Admin + Office can Tick</p>
+<div style="display:flex;gap:12px;flex-wrap:wrap;margin-top:10px">
+<label class="tickLabel" id="labelAdmin"><input type="checkbox" id="adminChk" onchange="updateVerify()"> ✅ Admin Verification <span id="adminLockText" style="font-size:11px"></span></label>
+<label class="tickLabel" id="labelOffice"><input type="checkbox" id="officeChk" onchange="updateVerify()"> 🏢 Office Verification</label>
+<span id="verifyMsg" style="font-weight:800;color:#E53935;font-size:13px;align-self:center">⚠️ Tick Both</span>
+</div>
+<p id="adminLockNote" class="lockNote" style="display:none">🔒 Admin Verification can be done only in Main System. This System is Office System.</p>
+</div>
+<div style="display:flex;gap:10px;flex-wrap:wrap;margin-top:6px">
+<button type="button" class="btn btn-grey" onclick="showStep(1)">← Back to Data Entry</button>
+<button type="button" class="btn btn-g" onclick="saveStep2()">💾 Save Documents & Finish</button>
+<button type="button" class="btn btn-p" id="finalPrintBtn" disabled onclick="finalPrint()">🖨️ Final Print</button>
+</div>
+</div>
+</form>
+</div>
+<div class="card"><h2>Preview</h2><div id="previewArea"><p style="color:#999">Preview will appear after Save</p></div></div>
+</div>
+
+<div id="list" class="page">
+<div class="card"><h2>👥 Student Data List + Verification</h2><p class="sub" id="listModeText">Main System: Admin + Office can Tick | Office System: Office Tick Only</p>
+<div class="searchBox"><input id="searchInput" placeholder="🔍 Search by Name / Admission No / Phone..." oninput="renderList()" style="flex:1">
+<select id="listCourseType" onchange="renderList()" style="max-width:200px"><option value="All">All Course Types</option><option value="IT Kerala">IT Kerala</option><option value="Multimedia">Multimedia</option></select>
+<button class="btn btn-p" onclick="exportCSV()">⬇️ Excel (CSV)</button></div>
+<div class="tableWrap"><table><thead><tr><th>Photo</th><th>Adm No</th><th>Name</th><th>DOB</th><th>Phone</th><th>Course Type</th><th>Course</th><th>%</th><th>✅ Admin</th><th>🏢 Office</th><th>Status</th><th>Action</th></tr></thead><tbody id="tbody"></tbody></table></div>
+<p id="emptyMsg" style="text-align:center;padding:20px;color:#999;display:none">No students yet.</p>
+</div></div>
+
+<div id="fees" class="page"><div class="card"><h2>💰 Fees Category</h2><p class="sub">Rutronix SkillUp Ranni - Fees Structure</p><div class="grid3" id="feesGrid"></div></div></div>
+<div id="course" class="page"><div class="card"><h2>📚 Courses Offered - Course Type Wise</h2><p class="sub">Select Course Type</p>
+<div style="display:flex;gap:10px;margin-bottom:14px;flex-wrap:wrap"><select id="coursePageType" onchange="renderCoursePage()" style="max-width:300px"><option value="All">All</option><option value="IT Kerala">IT Kerala</option><option value="Multimedia">Multimedia</option></select></div>
+<div class="grid2" id="coursePageGrid"></div></div></div>
+<div id="curri" class="page"><div class="card"><h2>📖 Curriculum</h2><table><tr><th>Course</th><th>Module 1</th><th>Module 2</th><th>Module 3</th></tr><tr><td><b>IT Kerala - AI HYBRID</b></td><td>AI Basics + IT Basics</td><td>MS Office + AI Tools</td><td>Project + Internship</td></tr><tr><td><b>Multimedia</b></td><td>Design Basics</td><td>Photoshop + Illustrator</td><td>Premiere + Portfolio</td></tr><tr><td><b>CWPDE</b></td><td>Data Basics</td><td>AI Data Tools</td><td>CRM + Project</td></tr><tr><td><b>CTTC</b></td><td>STEM Basics</td><td>AI Teaching Tools</td><td>Classroom Project</td></tr></table></div></div>
+<div id="about" class="page"><div class="card"><h2>ℹ️ About Us</h2><p style="line-height:1.8;color:#444"><b>Kerala State Rutronix - SkillUp Ranni</b><br>SkillUp Ranni is a Skill Training Centre under Kerala Government Rutronix.<br><br><b>Address:</b> Ranni, Pathanamthitta, Kerala<br><b>Phone:</b> +91 6282008003, +91 9633460025<br><b>Email:</b> skillupranni@gmail.com<br><b>Mission:</b> Skill | Intern | Credit<br><br><b>© Copyright - Administration Department</b><br><b>Designed & Managed by Nikhil MK</b></p><div class="logoRow"><div class="logoBox">RUTRONIX</div><div class="logoBox">SKILLUP KERALAM</div><div class="logoBox">SKILL CONNECT</div></div></div></div>
+</main>
+</div>
+<div class="footer"><div class="footerBar"><b>© Copyright - Administration Department | Nikhil MK</b><br><small>Skill Connect - Rutronix SkillUp Ranni • All Rights Reserved • Skill | Intern | Credit</small></div></div>
+<script>
+// ===== PASSWORD SETTING - IVIDE MAATTAM =====
+const OFFICE_PASSWORD = "office123"; // Office Password - Ithu maattiyal mathi
+// ==============================================
+const COURSES = {
+"IT Kerala": [
+"IT Kerala - AI HYBRID PGDCA",
+"IT Kerala - AI HYBRID DCA-REGULAR",
+"IT Kerala - AI HYBRID DCA-FT",
+"IT Kerala - CWPDE (AI DATA PRO & CRM)",
+"IT Kerala - CTTC (AI STEM EDUCATOR)",
+"IT Kerala - PDDTP (AI PUBLISHER)",
+"IT Kerala - PDCFA (AI GLOBAL ACCOUNTING)",
+"IT Kerala - DOA (AI AGENT BUILDER)",
+"IT Kerala - PDWD (AI FIRST FULLSTACK)"
+],
+"Multimedia": [
+"Multimedia - Graphic Designing & Advertising",
+"Multimedia - 3D Animation & Vfx",
+"Multimedia - Animation Film Technology",
+"Multimedia - 2D Art and Engineering",
+"Multimedia - Multimedia Application",
+"Multimedia - UI & UX Design",
+"Multimedia - Social Media Marketing"
+]
+};
+const FEES = {
+"IT Kerala - AI HYBRID PGDCA": 18500,
+"IT Kerala - AI HYBRID DCA-REGULAR": 12500,
+"IT Kerala - AI HYBRID DCA-FT": 9500,
+"IT Kerala - CWPDE (AI DATA PRO & CRM)": 22500,
+"IT Kerala - CTTC (AI STEM EDUCATOR)": 19500,
+"IT Kerala - PDDTP (AI PUBLISHER)": 15500,
+"IT Kerala - PDCFA (AI GLOBAL ACCOUNTING)": 24500,
+"IT Kerala - DOA (AI AGENT BUILDER)": 17500,
+"IT Kerala - PDWD (AI FIRST FULLSTACK)": 28500,
+"Multimedia - Graphic Designing & Advertising": 18500,
+"Multimedia - 3D Animation & Vfx": 29500,
+"Multimedia - Animation Film Technology": 27500,
+"Multimedia - 2D Art and Engineering": 16500,
+"Multimedia - Multimedia Application": 19500,
+"Multimedia - UI & UX Design": 21500,
+"Multimedia - Social Media Marketing": 14500
+};
+// ===== PASSWORD LOGIC =====
+function checkLock(){
+let isOffice = (localStorage.getItem('skill_system_mode')||'main')==='office';
+let unlocked = sessionStorage.getItem('office_unlocked')==='yes';
+if(isOffice && !unlocked){
+document.getElementById('lockScreen').classList.add('show');
+}else{
+document.getElementById('lockScreen').classList.remove('show');
+}
+}
+function checkOfficePassword(){
+let v=document.getElementById('officePassInput').value;
+if(v===OFFICE_PASSWORD){
+sessionStorage.setItem('office_unlocked','yes');
+document.getElementById('lockError').textContent='';
+document.getElementById('officePassInput').value='';
+checkLock();
+}else{
+document.getElementById('lockError').textContent='❌ Wrong Password! Try Again';
+document.getElementById('officePassInput').value='';
+document.getElementById('officePassInput').focus();
+}
+}
+function goToMainFromLock(){
+setMode('main');
+sessionStorage.removeItem('office_unlocked');
+checkLock();
+}
+function lockOffice(){
+sessionStorage.removeItem('office_unlocked');
+if((localStorage.getItem('skill_system_mode')||'main')!=='office'){
+setMode('office');
+}else{
+checkLock();
+}
+}
+function updateCourseList(keep){
+let t=document.getElementById('courseType').value;
+let sel=document.getElementById('courseSel'); sel.innerHTML='<option value="">Select Course</option>';
+if(!t) return;
+(COURSES[t]||[]).forEach(c=>{let o=document.createElement('option');o.value=c;o.textContent=c;sel.appendChild(o)});
+if(keep) sel.value=keep;
+}
+function filterCourseType(v){
+let box=document.getElementById('courseTypeList');
+let list=[]; if(v==='All'){Object.keys(COURSES).forEach(k=>COURSES[k].forEach(c=>list.push(c)))} else {(COURSES[v]||[]).forEach(c=>list.push(c))}
+box.innerHTML=list.map(c=>'<p style="padding:9px;border-bottom:1px solid #eee">📚 '+c+' - ₹'+(FEES[c]||8500)+'/- <button class="btn btn-p" style="padding:5px 10px;float:right" onclick="goRegWithCourse(this.dataset.c)" data-c="'+c+'">Select →</button></p>').join('');
+}
+function goRegWithCourse(courseName){
+let type='IT Kerala'; Object.keys(COURSES).forEach(k=>{if(COURSES[k].includes(courseName)) type=k});
+showPage('reg',document.querySelectorAll('.navBtn')[1]); showStep(1);
+document.getElementById('courseType').value=type; updateCourseList(courseName);
+}
+function renderCoursePage(){
+let v=document.getElementById('coursePageType').value;
+let grid=document.getElementById('coursePageGrid'); grid.innerHTML='';
+let items=[]; if(v==='All'){Object.keys(COURSES).forEach(k=>COURSES[k].forEach(c=>items.push({t:k,c:c})))} else {(COURSES[v]||[]).forEach(c=>items.push({t:v,c:c}))}
+items.forEach(it=>{grid.innerHTML+='<div class="feeCard" style="text-align:left"><h3>'+it.c+'</h3><p>Type: '+it.t+' • Fees: ₹'+(FEES[it.c]||8500)+'/-</p><button class="btn btn-p" style="margin-top:8px" onclick="goRegWithCourse(this.dataset.c)" data-c="'+it.c+'">Register →</button></div>'});
+}
+function renderFees(){
+let g=document.getElementById('feesGrid'); g.innerHTML='';
+Object.keys(FEES).forEach(c=>{let type='IT Kerala'; Object.keys(COURSES).forEach(k=>{if(COURSES[k].includes(c)) type=k}); g.innerHTML+='<div class="feeCard"><h3>'+c+'</h3><p>'+type+'</p><div class="price">₹'+FEES[c]+'</div><button class="btn btn-p" onclick="goRegWithCourse(this.dataset.c)" data-c="'+c+'">Register →</button></div>'});
+}
+let students=JSON.parse(localStorage.getItem('skill_students')||'[]');
+let systemMode=localStorage.getItem('skill_system_mode')||'main';
+let editId=null; let photoData='', docName='', tempData=null;
+document.getElementById('regDate').valueAsDate=new Date();
+document.getElementById('systemMode').value=systemMode;
+function genAdm(){return 'SKR-'+new Date().getFullYear()+'-'+String(students.length+1).padStart(3,'0')}
+document.getElementById('admNo').value=genAdm();
+function isMain(){return systemMode==='main'}
+function setMode(m){
+systemMode=m;localStorage.setItem('skill_system_mode',m);document.getElementById('systemMode').value=m;
+if(m==='office'){sessionStorage.removeItem('office_unlocked');}
+if(m==='main'){sessionStorage.removeItem('office_unlocked');}
+applySystemMode();
+checkLock();
+if(m==='main'){alert('Made Main System - No Password Needed')}else{alert('Made Office System - Password Needed to Open Dashboard')}
+}
+function changeSystemMode(){setMode(document.getElementById('systemMode').value)}
+function applySystemMode(){
+let main=isMain();
+let adminChk=document.getElementById('adminChk');
+adminChk.disabled=!main;
+document.getElementById('labelAdmin').classList.toggle('locked',!main);
+document.getElementById('adminLockNote').style.display=main?'none':'block';
+document.getElementById('adminLockText').textContent=main?'':'🔒 Main Only';
+document.getElementById('roleNote').textContent=main?'Main System: Both Admin + Office can be done':'Office System: Only Office Verification - Admin is Locked';
+document.getElementById('roleNote').style.color=main?'#00838F':'#E53935';
+document.getElementById('homeMode').textContent=main?'MAIN SYSTEM':'OFFICE SYSTEM';
+document.getElementById('homeModeDesc').textContent=main?'In Main System, both Admin + Office Verification can be done.':'In Office System, only Office Verification can be done. For Admin Verification go to Main System.';
+document.getElementById('regModeText').textContent=main?'MAIN SYSTEM - Admin + Office':'OFFICE SYSTEM - Office Only';
+document.getElementById('verifyRuleText').textContent=main?'Main System: Both Admin + Office can Tick':'Office System: Only Office Tick can be done. Admin Tick is Locked.';
+document.getElementById('listModeText').textContent=main?'Main System: Admin + Office can Tick':'Office System: Office Tick Only - Admin Tick Locked';
+if(!main && adminChk.checked){adminChk.checked=false}
+updateVerify();renderList();
+}
+function toggleMenu(){document.getElementById('sidebar').classList.toggle('open')}
+function showPage(id,btn){document.querySelectorAll('.page').forEach(p=>p.classList.remove('active'));document.getElementById(id).classList.add('active');document.querySelectorAll('.navBtn').forEach(b=>b.classList.remove('active'));if(btn)btn.classList.add('active');document.getElementById('sidebar').classList.remove('open');window.scrollTo({top:0,behavior:'smooth'});if(id==='list')renderList();if(id==='home')updateStats();if(id==='course')renderCoursePage();if(id==='fees')renderFees();}
+function goReg(){showPage('reg',document.querySelectorAll('.navBtn')[1]);showStep(1)}
+function showStep(n){document.querySelectorAll('.stepPage').forEach(p=>p.classList.remove('active'));document.getElementById('step'+n).classList.add('active');document.getElementById('stepBtn1').classList.toggle('active',n===1);document.getElementById('stepBtn2').classList.toggle('active',n===2);document.getElementById('progressFill').style.width=n===1?'50%':'100%';if(n===2 && tempData)document.getElementById('stepBtn1').classList.add('done');window.scrollTo({top:0,behavior:'smooth'});}
+function handlePhoto(inp){let f=inp.files[0];if(!f)return;if(f.size>50*1024){alert('Photo is more than 50KB! '+(f.size/1024).toFixed(1)+' KB');inp.value='';return}let r=new FileReader();r.onload=e=>{photoData=e.target.result;let im=document.getElementById('photoPreview');im.src=photoData;im.style.display='block';document.getElementById('photoInfo').textContent='OK '+(f.size/1024).toFixed(1)+' KB'};r.readAsDataURL(f)}
+function handleDoc(inp){let f=inp.files[0];if(!f)return;if(f.size>250*1024){alert('Document is more than 250KB! '+(f.size/1024).toFixed(1)+' KB');inp.value='';return}docName=f.name;let r=new FileReader();r.onload=e=>{document.getElementById('docInfo').textContent='OK '+docName+' - '+(f.size/1024).toFixed(1)+' KB';document.getElementById('docPreview').textContent=docName+' Uploaded'};r.readAsDataURL(f)}
+function updateVerify(){let a=document.getElementById('adminChk').checked, o=document.getElementById('officeChk').checked;document.getElementById('labelAdmin').classList.toggle('checked',a);document.getElementById('labelOffice').classList.toggle('checked',o);let btn=document.getElementById('finalPrintBtn');let msg=document.getElementById('verifyMsg');if(a&&o){btn.disabled=false;msg.textContent='Both Ticks Done - You can take Final Print';msg.style.color='#00C853'}else{btn.disabled=true;msg.textContent='Please Tick Both';msg.style.color='#E53935'}}
+function collectData(){return {id:editId||Date.now(),admNo:document.getElementById('admNo').value,regDate:document.getElementById('regDate').value,name:document.getElementById('stuName').value.trim(),dob:document.getElementById('dob').value,qualRegNo:document.getElementById('qualRegNo').value,board:document.getElementById('board').value,passYear:document.getElementById('passYear').value,percent:document.getElementById('percent').value,courseType:document.getElementById('courseType').value,course:document.getElementById('courseSel').value,feeCat:document.getElementById('feeCat').value,address:document.getElementById('address').value,city:document.getElementById('city').value,pincode:document.getElementById('pincode').value,phone:document.getElementById('phone').value,aadhar:document.getElementById('aadhar').value,religion:document.getElementById('religion').value,caste:document.getElementById('caste').value,gender:document.getElementById('gender').value,photo:photoData,docName:docName,admin:document.getElementById('adminChk').checked,office:document.getElementById('officeChk').checked}}
+function validateStep1(){let req=['stuName','dob','qualRegNo','board','passYear','percent','address','city','pincode','phone','aadhar','caste','courseType','courseSel'];for(let id of req){let el=document.getElementById(id);if(!el.value){alert('Please fill '+id);el.focus();return false}}return true}
+function saveStep1(){if(!validateStep1())return;tempData=collectData();alert('Step 1 - Data Entry Saved! Now Upload Documents in Step 2.');showStep(2)}
+function saveStep2(){if(!tempData && !editId){alert('First Save Data Entry in Step 1');showStep(1);return}if(!photoData){alert('Photo Upload is Required');return}let data=collectData();if(!isMain()){if(editId){let old=students.find(s=>s.id===editId);data.admin=old.admin} else {data.admin=false}}if(editId){let i=students.findIndex(s=>s.id===editId);students[i]=data;editId=null;document.getElementById('formTitle').textContent='Student Registration - 2 Step Form'}else{students.push(data)}localStorage.setItem('skill_students',JSON.stringify(students));alert('Step 2 - Documents Saved! Full Data Saved! Admission No: '+data.admNo);showPreview(data);tempData=null;resetForm();updateStats();renderList();showStep(1)}
+function showPreview(s){document.getElementById('previewArea').innerHTML='<div style="display:flex;gap:14px;flex-wrap:wrap"><img src="'+s.photo+'" style="width:90px;height:110px;object-fit:cover"><div><h3>'+s.name+'</h3><p>Adm No: '+s.admNo+' | DOB: '+s.dob+' | Date: '+s.regDate+'</p><p>Course Type: '+(s.courseType||'')+' | Course: '+s.course+' | '+s.percent+'% | Pass Year: '+s.passYear+'</p><p>Phone: '+s.phone+' | '+s.city+' - '+s.pincode+' | Doc: '+(s.docName||'Uploaded')+'</p><p>Admin Tick: '+(s.admin?'YES':'NO')+' | Office Tick: '+(s.office?'YES':'NO')+'</p></div></div>'}
+function resetForm(){document.getElementById('stuForm').reset();document.getElementById('regDate').valueAsDate=new Date();document.getElementById('admNo').value=genAdm();photoData='';docName='';tempData=null;document.getElementById('photoPreview').style.display='none';document.getElementById('photoInfo').textContent='';document.getElementById('docInfo').textContent='';document.getElementById('docPreview').textContent='';document.getElementById('adminChk').checked=false;document.getElementById('officeChk').checked=false;document.getElementById('courseSel').innerHTML='<option value="">First Select Course Type</option>';updateVerify();editId=null;document.getElementById('stepBtn1').classList.remove('done');document.getElementById('stepBtn2').classList.remove('done');applySystemMode()}
+function renderList(){let q=(document.getElementById('searchInput').value||'').toLowerCase();let ft=document.getElementById('listCourseType').value;let list=students.filter(s=>((s.name+' '+s.admNo+' '+s.phone).toLowerCase().includes(q)) && (ft==='All' || s.courseType===ft));let tb=document.getElementById('tbody');tb.innerHTML='';document.getElementById('emptyMsg').style.display=list.length?'none':'block';let main=isMain();list.forEach(s=>{let status=s.admin&&s.office?'Verified':(s.admin||s.office?'Partial':'Pending');tb.innerHTML+='<tr><td><img src="'+(s.photo||'')+'" style="width:40px;height:50px;object-fit:cover;border-radius:8px"></td><td><b>'+s.admNo+'</b></td><td>'+s.name+'<br><small>'+s.city+'</small></td><td>'+(s.dob||'')+'</td><td>'+s.phone+'</td><td>'+(s.courseType||'-')+'</td><td>'+s.course+'</td><td>'+s.percent+'%</td><td style="text-align:center"><input type="checkbox" class="tickSmall" '+(s.admin?'checked':'')+' '+(main?'':'disabled')+' onchange="toggleTick('+s.id+',\'admin\',this.checked)"></td><td style="text-align:center"><input type="checkbox" class="tickSmall" '+(s.office?'checked':'')+' onchange="toggleTick('+s.id+',\'office\',this.checked)"></td><td><span class="badge '+(s.admin&&s.office?'badge-ok':'badge-pending')+'">'+status+'</span></td><td style="white-space:nowrap"><button class="btn btn-p" style="padding:6px 10px" onclick="editStudent('+s.id+')">Edit</button> <button class="btn btn-o" style="padding:6px 10px" onclick="printStudent('+s.id+')">Print</button> <button class="btn btn-g" style="padding:6px 10px" onclick="printReceipt('+s.id+')">Receipt</button> <button class="btn btn-p" style="padding:6px 10px" onclick="printIDCard('+s.id+')">ID Card</button> <button class="btn btn-red" style="padding:6px 10px" onclick="deleteStudent('+s.id+')">X</button></td></tr>'});updateStats()}
+function toggleTick(id,type,val){if(type==='admin' && !isMain()){alert('Admin Verification can be done only in Main System!');renderList();return}let s=students.find(x=>x.id===id);s[type]=val;localStorage.setItem('skill_students',JSON.stringify(students));renderList()}
+function editStudent(id){let s=students.find(x=>x.id===id);editId=id;tempData=s;showPage('reg',document.querySelectorAll('.navBtn')[1]);document.getElementById('formTitle').textContent='Edit Student - '+s.name;document.getElementById('admNo').value=s.admNo;document.getElementById('regDate').value=s.regDate;document.getElementById('stuName').value=s.name;document.getElementById('dob').value=s.dob||'';document.getElementById('qualRegNo').value=s.qualRegNo;document.getElementById('board').value=s.board;document.getElementById('passYear').value=s.passYear;document.getElementById('percent').value=s.percent;document.getElementById('courseType').value=s.courseType||'IT Kerala';updateCourseList(s.course);document.getElementById('feeCat').value=s.feeCat;document.getElementById('address').value=s.address;document.getElementById('city').value=s.city;document.getElementById('pincode').value=s.pincode;document.getElementById('phone').value=s.phone;document.getElementById('aadhar').value=s.aadhar;document.getElementById('religion').value=s.religion;document.getElementById('caste').value=s.caste;document.getElementById('gender').value=s.gender;photoData=s.photo;docName=s.docName||'';if(s.photo){let im=document.getElementById('photoPreview');im.src=s.photo;im.style.display='block';document.getElementById('photoInfo').textContent='Saved Photo'}if(docName)document.getElementById('docInfo').textContent=docName;document.getElementById('adminChk').checked=s.admin;document.getElementById('officeChk').checked=s.office;applySystemMode();showPreview(s);showStep(1)}
+function deleteStudent(id){if(confirm('Do you want to Delete?')){students=students.filter(s=>s.id!==id);localStorage.setItem('skill_students',JSON.stringify(students));renderList()}}
+function printStudent(id){let s=students.find(x=>x.id===id);if(!(s.admin&&s.office)){alert('Please Tick Both! Admin in Main System, Office from anywhere');return}let w=window.open('','','width=800,height=900');w.document.write('<html><head><title>Application - '+s.admNo+'</title><style>body{font-family:Arial;padding:20px}table{width:100%;border-collapse:collapse}td{border:1px solid #ccc;padding:8px;font-size:14px}.head{text-align:center;border-bottom:3px solid #00838F;padding-bottom:10px;margin-bottom:15px}.sign{display:flex;justify-content:space-between;margin-top:40px}.copy{ text-align:center;font-size:11px;color:#666;margin-top:20px;border-top:1px solid #ccc;padding-top:8px}</style></head><body><div class="head"><h2>KERALA STATE RUTRONIX - SKILLUP RANNI</h2><p>Skill Connect - Student Application Form | Skill | Intern | Credit</p></div><div style="display:flex;gap:15px"><img src="'+s.photo+'" style="width:110px;height:130px;object-fit:cover;border:1px solid #000"><table><tr><td><b>Admission No</b></td><td>'+s.admNo+'</td></tr><tr><td><b>Reg Date</b></td><td>'+s.regDate+'</td></tr><tr><td><b>Name</b></td><td>'+s.name+'</td></tr><tr><td><b>DOB</b></td><td>'+s.dob+'</td></tr><tr><td><b>Course Type</b></td><td>'+(s.courseType||'')+'</td></tr><tr><td><b>Course</b></td><td>'+s.course+'</td></tr></table></div><br><table><tr><td><b>Qualification Reg No</b></td><td>'+s.qualRegNo+'</td><td><b>Board</b></td><td>'+s.board+'</td></tr><tr><td><b>Pass Year</b></td><td>'+s.passYear+'</td><td><b>Mark %</b></td><td>'+s.percent+'%</td></tr><tr><td><b>Address</b></td><td colspan="3">'+s.address+', '+s.city+' - '+s.pincode+'</td></tr><tr><td><b>Phone</b></td><td>'+s.phone+'</td><td><b>Aadhar</b></td><td>'+s.aadhar+'</td></tr><tr><td><b>Religion</b></td><td>'+s.religion+'</td><td><b>Caste</b></td><td>'+s.caste+' / '+s.gender+'</td></tr><tr><td><b>Document</b></td><td colspan="3">'+(s.docName||'Uploaded')+'</td></tr><tr><td><b>Admin</b></td><td>VERIFIED - MAIN SYSTEM</td><td><b>Office</b></td><td>VERIFIED</td></tr></table><div class="sign"><span>Student Signature</span><span>Admin Signature</span><span>Office Seal</span></div><div class="copy">© Copyright - Administration Department | Nikhil MK | Skill Connect - Rutronix SkillUp Ranni</div></body></html>');w.document.close();w.print()}
+function finalPrint(){if(!students.length){alert('First Save a Student');return}let s=students[students.length-1];if(!(s.admin&&s.office)){alert('Please Tick Both');return}printStudent(s.id)}
+function printReceipt(id){let s=students.find(x=>x.id===id);if(!(s.admin&&s.office)){alert('First Tick Both');return}let fee=FEES[s.course]||8500;let w=window.open('','','width=700,height=800');w.document.write('<html><head><title>Receipt - '+s.admNo+'</title><style>body{font-family:Arial;padding:25px}.head{text-align:center;border-bottom:3px solid #00838F;padding-bottom:10px}table{width:100%;border-collapse:collapse;margin-top:15px}td{border:1px solid #ccc;padding:10px}.copy{ text-align:center;font-size:11px;color:#666;margin-top:20px}</style></head><body><div class="head"><h2 style="color:#00838F;margin:0">KERALA STATE RUTRONIX - SKILLUP RANNI</h2><p>Skill Connect | Ranni | Fees Receipt</p></div><p><b>Receipt No:</b> RCP-'+s.admNo+' | <b>Date:</b> '+new Date().toLocaleDateString('en-IN')+'</p><table><tr><td><b>Name</b></td><td>'+s.name+'</td></tr><tr><td><b>Adm No</b></td><td>'+s.admNo+'</td></tr><tr><td><b>DOB</b></td><td>'+s.dob+'</td></tr><tr><td><b>Course Type</b></td><td>'+(s.courseType||'')+'</td></tr><tr><td><b>Course</b></td><td>'+s.course+'</td></tr><tr><td><b>Fees Category</b></td><td>'+s.feeCat+'</td></tr><tr><td><b>Total Fees</b></td><td>Rs. '+fee+'/-</td></tr><tr><td><b>Paid</b></td><td>Rs. '+fee+'/-</td></tr><tr><td><b>Balance</b></td><td>Rs. 0/-</td></tr></table><div style="display:flex;justify-content:space-between;margin-top:50px"><span>Student Sign</span><span>Office Seal & Sign</span></div><div class="copy">© Copyright - Administration Department | Nikhil MK</div></body></html>');w.document.close();w.print()}
+function printIDCard(id){let s=students.find(x=>x.id===id);if(!(s.admin&&s.office)){alert('First Tick Both');return}let w=window.open('','','width=500,height=700');w.document.write('<html><head><title>ID Card - '+s.name+'</title><style>body{font-family:Arial;display:flex;justify-content:center;padding:20px;background:#E0F7FA}.card{width:320px;background:linear-gradient(180deg,#00838F,#00C853);color:#fff;border-radius:18px;overflow:hidden;text-align:center;padding:0 0 15px}.top{background:#fff;color:#00838F;padding:10px;font-weight:800;font-size:13px}.photo{width:110px;height:130px;object-fit:cover;border:4px solid #fff;border-radius:12px;margin:15px auto 10px}.info{background:#fff;color:#111;margin:10px 15px;border-radius:12px;padding:12px;text-align:left;font-size:13px;line-height:1.8}</style></head><body><div class="card"><div class="top">KERALA STATE RUTRONIX<br>SKILLUP RANNI - SKILL CONNECT</div><img class="photo" src="'+s.photo+'"><h3 style="margin:0">'+s.name+'</h3><p style="margin:4px 0;font-size:12px">'+s.course+'</p><div class="info"><b>Adm No:</b> '+s.admNo+'<br><b>DOB:</b> '+s.dob+'<br><b>Phone:</b> '+s.phone+'<br><b>Place:</b> '+s.city+'<br><b>Valid:</b> 1 Year</div><div style="font-size:11px">Skill | Intern | Credit<br>Ranni, Pathanamthitta<br>© Administration Dept | Nikhil MK</div></div></body></html>');w.document.close();w.print()}
+function exportCSV(){let csv='AdmNo,Name,DOB,Phone,CourseType,Course,PassYear,Percent,City,Admin,Office\n'+students.map(s=>s.admNo+','+s.name+','+s.dob+','+s.phone+','+(s.courseType||'')+','+s.course+','+s.passYear+','+s.percent+','+s.city+','+s.admin+','+s.office).join('\n');let blob=new Blob([csv],{type:'text/csv'});let a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='students.csv';a.click();}
+function updateStats(){let v=students.filter(s=>s.admin&&s.office).length;document.getElementById('stTotal').textContent=students.length;document.getElementById('stVerified').textContent=v;document.getElementById('stPending').textContent=students.length-v;document.getElementById('sideTotal').textContent=students.length;document.getElementById('sideVerified').textContent=v;let hl=document.getElementById('homeList');hl.innerHTML=students.slice(-3).reverse().map(s=>'<p style="padding:10px;border-bottom:1px solid #eee">Student <b>'+s.name+'</b> - '+s.admNo+' - DOB: '+s.dob+' - '+(s.admin&&s.office?'Verified':'Pending')+'</p>').join('')||'<p style="color:#999">No students yet</p>'}
+applySystemMode();
+updateStats();renderList();updateVerify();filterCourseType('All');renderCoursePage();renderFees();
+checkLock();
+</script>
+</body>
+</html>
